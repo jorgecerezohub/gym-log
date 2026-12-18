@@ -242,9 +242,9 @@
       "<text x='60' y='100' text-anchor='middle' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='11' font-weight='700' letter-spacing='2' fill='" + c + "'>" + m.label.toUpperCase() + "</text></svg>";
     return (iconCache[m.label] = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg));
   }
-  // Fotos incluidas de serie (carpeta img/, ejercicios de Free Exercise DB, dominio público)
+  // Ilustraciones incluidas de serie (carpeta img/, dibujos esquemáticos propios)
   const BUNDLED = ['press-banca', 'press-inclinado', 'aperturas', 'fondos', 'triceps-polea', 'press-frances', 'sentadilla', 'prensa', 'peso-muerto-rumano', 'curl-femoral', 'extension-cuad', 'gemelos', 'jalon', 'remo-barra', 'remo-polea', 'curl-barra-z', 'curl-martillo', 'press-militar', 'elev-laterales'];
-  const defaultImg = ex => BUNDLED.indexOf(ex.id) !== -1 ? 'img/' + ex.id + '.jpg' : iconSvg(ex.muscle);
+  const defaultImg = ex => BUNDLED.indexOf(ex.id) !== -1 ? 'img/' + ex.id + '.svg' : iconSvg(ex.muscle);
   const imgSrc = ex => imgs[ex.id] || defaultImg(ex);
   const thumbHtml = (ex, cls) => '<div class="sq' + (cls ? ' ' + cls : '') + '"><img src="' + esc(imgSrc(ex)) + '" data-fb="' + esc(iconSvg(ex.muscle)) + '" alt="" decoding="async"><span class="ov"></span></div>';
 
