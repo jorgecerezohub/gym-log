@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 20 430 430"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2028"/><stop offset="1" stop-color="#121216"/></linearGradient></defs><rect x="0" y="0" width="480" height="480" fill="url(#bg)"/><line x1="40" y1="412" x2="440" y2="412" stroke="#4B5260" stroke-width="5" stroke-linecap="round" opacity="1"/>
+<rect x="190" y="400" width="110" height="12" rx="4" fill="#7C8494" opacity="1"/>
+<line x1="240" y1="60" x2="240" y2="150" stroke="#4B5260" stroke-width="8" stroke-linecap="round" opacity="1"/>
+<g opacity="0.3" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="240.0" y1="240.0" x2="240.0" y2="140.0"/>
+<polyline points="240.0,240.0 261.8,319.0 240.0,396.0"/>
+<line x1="240.0" y1="396.0" x2="264.0" y2="396.0" stroke-width="13"/>
+</g>
+<circle cx="240.0" cy="110.0" r="22" fill="#3B82F6" opacity="0.3"/>
+<g opacity="1" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="240.0" y1="216.0" x2="240.0" y2="116.0"/>
+<polyline points="240.0,216.0 261.8,295.0 240.0,372.0"/>
+<line x1="240.0" y1="372.0" x2="264.0" y2="380.0" stroke-width="13"/>
+</g>
+<circle cx="240.0" cy="86.0" r="22" fill="#3B82F6" opacity="1"/>
+<rect x="214" y="142" width="52" height="14" rx="6" fill="#7C8494" opacity="1"/>
+<rect x="214" y="140" width="52" height="14" rx="6" fill="#7C8494" opacity="0.0"/></svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 20 430 430"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2028"/><stop offset="1" stop-color="#121216"/></linearGradient></defs><rect x="0" y="0" width="480" height="480" fill="url(#bg)"/><line x1="40" y1="410" x2="440" y2="410" stroke="#4B5260" stroke-width="5" stroke-linecap="round" opacity="1"/>
+<line x1="120" y1="28" x2="120" y2="58" stroke="#4B5260" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<circle cx="120.0" cy="58.0" r="9" fill="#2B2F3A" stroke="#7C8494" stroke-width="4" opacity="1"/>
+<line x1="120" y1="58" x2="157.0" y2="95.0" stroke="#A7AFBF" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+<line x1="120" y1="58" x2="300.0" y2="250.0" stroke="#A7AFBF" stroke-width="3" stroke-linecap="round" opacity="1"/>
+<g opacity="0.3" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="240.0" y1="250.0" x2="253.9" y2="151.0"/>
+<polyline points="253.9,151.0 204.8,120.1 157.0,95.0"/>
+<polyline points="240.0,250.0 257.2,330.2 252.0,410.0"/>
+<line x1="252.0" y1="410.0" x2="270.0" y2="410.0" stroke-width="13"/>
+</g>
+<circle cx="258.1" cy="121.3" r="22" fill="#3B82F6" opacity="0.3"/>
+<g opacity="1" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="240.0" y1="250.0" x2="253.9" y2="151.0"/>
+<polyline points="253.9,151.0 289.0,197.1 300.0,250.0"/>
+<polyline points="240.0,250.0 257.2,330.2 252.0,410.0"/>
+<line x1="252.0" y1="410.0" x2="270.0" y2="410.0" stroke-width="13"/>
+</g>
+<circle cx="258.1" cy="121.3" r="22" fill="#3B82F6" opacity="1"/>
+<circle cx="157.0" cy="95.0" r="8" fill="#2B2F3A" stroke="#7C8494" stroke-width="4" opacity="0.4"/>
+<circle cx="300.0" cy="250.0" r="8" fill="#2B2F3A" stroke="#7C8494" stroke-width="4" opacity="1"/></svg>

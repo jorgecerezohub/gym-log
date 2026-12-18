@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 20 430 430"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2028"/><stop offset="1" stop-color="#121216"/></linearGradient></defs><rect x="0" y="0" width="480" height="480" fill="url(#bg)"/><rect x="190" y="330" width="220" height="16" rx="6" fill="#7C8494" opacity="1"/>
+<line x1="210" y1="346" x2="210" y2="402" stroke="#4B5260" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="390" y1="346" x2="390" y2="402" stroke="#4B5260" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="40" y1="402" x2="440" y2="402" stroke="#4B5260" stroke-width="5" stroke-linecap="round" opacity="1"/>
+<g opacity="0.3" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="350.0" y1="316.0" x2="250.0" y2="316.0"/>
+<polyline points="250.0,316.0 251.9,258.0 198.0,262.0"/>
+<polyline points="350.0,316.0 432.0,313.8 415.0,392.0"/>
+</g>
+<circle cx="220.0" cy="316.0" r="22" fill="#3B82F6" opacity="0.3"/>
+<g opacity="1" stroke="#3B82F6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="350.0" y1="316.0" x2="250.0" y2="316.0"/>
+<polyline points="250.0,316.0 261.5,259.2 252.0,206.0"/>
+<polyline points="350.0,316.0 432.0,313.8 415.0,392.0"/>
+</g>
+<circle cx="220.0" cy="316.0" r="22" fill="#3B82F6" opacity="1"/>
+<circle cx="198.0" cy="262.0" r="11" fill="none" stroke="#7C8494" stroke-width="5" opacity="0.35"/>
+<circle cx="252.0" cy="206.0" r="11" fill="none" stroke="#7C8494" stroke-width="5" opacity="1"/></svg>
