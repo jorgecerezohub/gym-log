@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Gym Log",
+  "short_name": "Gym Log",
+  "description": "Registro de entrenamientos: series, pesos, drop sets y progresión.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230A0A0C'/%3E%3Cg fill='%233B82F6'%3E%3Crect x='96' y='176' width='56' height='160' rx='18'/%3E%3Crect x='360' y='176' width='56' height='160' rx='18'/%3E%3Crect x='48' y='214' width='40' height='84' rx='14'/%3E%3Crect x='424' y='214' width='40' height='84' rx='14'/%3E%3Crect x='152' y='240' width='208' height='32' rx='16'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
