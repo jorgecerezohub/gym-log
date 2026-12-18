@@ -242,8 +242,11 @@
       "<text x='60' y='100' text-anchor='middle' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='11' font-weight='700' letter-spacing='2' fill='" + c + "'>" + m.label.toUpperCase() + "</text></svg>";
     return (iconCache[m.label] = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg));
   }
-  const imgSrc = ex => imgs[ex.id] || iconSvg(ex.muscle);
-  const thumbHtml = (ex, cls) => '<div class="sq' + (cls ? ' ' + cls : '') + '"><img src="' + esc(imgSrc(ex)) + '" alt="" decoding="async"><span class="ov"></span></div>';
+  // Fotos incluidas de serie (carpeta img/, ejercicios de Free Exercise DB, dominio público)
+  const BUNDLED = ['press-banca', 'press-inclinado', 'aperturas', 'fondos', 'triceps-polea', 'press-frances', 'sentadilla', 'prensa', 'peso-muerto-rumano', 'curl-femoral', 'extension-cuad', 'gemelos', 'jalon', 'remo-barra', 'remo-polea', 'curl-barra-z', 'curl-martillo', 'press-militar', 'elev-laterales'];
+  const defaultImg = ex => BUNDLED.indexOf(ex.id) !== -1 ? 'img/' + ex.id + '.jpg' : iconSvg(ex.muscle);
+  const imgSrc = ex => imgs[ex.id] || defaultImg(ex);
+  const thumbHtml = (ex, cls) => '<div class="sq' + (cls ? ' ' + cls : '') + '"><img src="' + esc(imgSrc(ex)) + '" data-fb="' + esc(iconSvg(ex.muscle)) + '" alt="" decoding="async"><span class="ov"></span></div>';
 
   // Icono PNG 180x180 para la pantalla de inicio de iOS
   function makeAppleIcon() {
@@ -560,6 +563,7 @@
   function editorImgSrc() {
     if (typeof edit.img === 'string') return edit.img;
     if (edit.img !== null && edit.id && imgs[edit.id]) return imgs[edit.id];
+    if (edit.id && state.exercises[edit.id]) return defaultImg(state.exercises[edit.id]);
     return iconSvg(edit.muscle);
   }
   function editorHtml() {
@@ -567,7 +571,7 @@
       '<div class="ed-img"><div class="sq big"><img id="edImg" src="' + esc(editorImgSrc()) + '" alt=""><span class="ov"></span></div>' +
       '<div class="ed-img-btns"><label class="btn small" for="fileImg">Subir / reemplazar foto</label>' +
       '<input type="file" id="fileImg" class="vh" accept="image/*">' +
-      '<button class="btn small ghost" data-act="ed-img-clear">Usar icono</button></div></div>' +
+      '<button class="btn small ghost" data-act="ed-img-clear">Quitar mi foto</button></div></div>' +
       '<div class="fld"><label for="edName">Nombre</label><input type="text" id="edName" value="' + esc(edit.name) + '" maxlength="60" autocomplete="off" placeholder="Ej: Press banca con barra"></div>' +
       '<div class="fld"><label for="edMuscle">Grupo muscular</label><select id="edMuscle">' +
       Object.keys(MUSCLES).map(m => '<option value="' + m + '"' + (m === edit.muscle ? ' selected' : '') + '>' + MUSCLES[m].label + '</option>').join('') + '</select></div>' +
@@ -892,7 +896,7 @@
       }
       case 'ed-img-clear':
         edit.img = null;
-        $('#edImg').src = iconSvg(edit.muscle);
+        $('#edImg').src = editorImgSrc();
         break;
       case 'ed-save':
         saveEditor();
@@ -937,7 +941,7 @@
     if (t.id === 'edMuscle' && edit) {
       edit.muscle = t.value;
       const hasCustom = typeof edit.img === 'string' || (edit.img !== null && edit.id && imgs[edit.id]);
-      if (!hasCustom) $('#edImg').src = iconSvg(edit.muscle);
+      if (!hasCustom) $('#edImg').src = editorImgSrc();
     } else if (t.id === 'fileImg' && edit) {
       const f = t.files && t.files[0];
       if (f) {
@@ -951,6 +955,12 @@
       t.value = '';
     }
   });
+
+  // Si una foto no carga (por ejemplo sin conexión la primera vez), se usa el icono
+  document.addEventListener('error', e => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.dataset.fb && t.src !== t.dataset.fb) t.src = t.dataset.fb;
+  }, true);
 
   // Oculta la barra inferior mientras el teclado está abierto
   document.addEventListener('focusin', e => {
