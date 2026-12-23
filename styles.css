@@ -456,6 +456,17 @@ button.card.row {
   padding: 1px 6px;
 }
 
+/* ----- Filtros por grupo ----- */
+.chips.filter { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+.chips.filter .chip { flex: none; }
+
+/* ----- Perfil ----- */
+.bmi { text-align: center; }
+.bmi p { margin: 0; color: var(--muted); font-size: 14px; }
+.bmi b { display: block; font-size: 52px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bmi h3 { margin: 0 0 8px; }
+.small-note { font-size: 12.5px; margin: 0 4px; }
+
 /* ----- Historial ----- */
 .sess-head { display: flex; align-items: center; gap: 10px; }
 .sess-head h3 { margin: 0; font-size: 16px; }

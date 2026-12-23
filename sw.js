@@ -1,8 +1,8 @@
 /* Service worker de Gym Log: caché de la app para uso offline.
    Si cambias algún archivo y lo subes a GitHub, sube también el número de CACHE
    (gymlog-v4, v5…) para que el iPhone descargue la versión nueva. */
-const CACHE = 'gymlog-v3';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json'].concat(
+const CACHE = 'gymlog-v4';
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './exercises.js', './manifest.json'].concat(
   ['press-banca', 'press-inclinado', 'aperturas', 'fondos', 'triceps-polea', 'press-frances', 'sentadilla', 'prensa', 'peso-muerto-rumano', 'curl-femoral', 'extension-cuad', 'gemelos', 'jalon', 'remo-barra', 'remo-polea', 'curl-barra-z', 'curl-martillo', 'press-militar', 'elev-laterales']
     .map((n) => './img/' + n + '.svg')
 );

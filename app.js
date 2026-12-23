@@ -27,7 +27,17 @@
     triceps: { label: 'Tríceps', c: '#8B5CF6' },
     pierna:  { label: 'Pierna',  c: '#F59E0B' },
     core:    { label: 'Core',    c: '#EF4444' },
+    cardio:  { label: 'Cardio',  c: '#14B8A6' },
     otro:    { label: 'Otro',    c: '#9CA3AF' }
+  };
+
+  const CATALOG_VERSION = 1;
+  // Niveles de actividad del perfil. La recomendación se basa en las pautas de la OMS para adultos.
+  const ACTIVITY = {
+    sedentario: { label: 'Sedentario (poco o nada de ejercicio)', tip: 'Empieza poco a poco: caminar a diario y 2 días de fuerza por semana. El objetivo es llegar a 150 minutos semanales de actividad moderada.' },
+    ligero:     { label: 'Ligero (1-2 días por semana)', tip: 'Intenta llegar a 150-300 minutos semanales de actividad moderada y al menos 2 días de fuerza.' },
+    moderado:   { label: 'Moderado (3-4 días por semana)', tip: 'Buen ritmo. Mantén al menos 2 días de fuerza y sube cargas de forma progresiva.' },
+    intenso:    { label: 'Intenso (5 o más días por semana)', tip: 'Volumen alto: cuida el sueño y reserva al menos un día de descanso.' }
   };
 
   // ---------- Utilidades ----------
@@ -63,11 +73,12 @@
   let state = null;
   let db = null;
   const imgs = {};                 // id de ejercicio -> dataURL (caché en memoria)
-  const ui = { tab: 'train', open: {}, notes: {}, sess: {}, search: '' };
+  const ui = { tab: 'train', open: {}, notes: {}, sess: {}, search: '', group: '' };
   let selDay = todayKey();
   let edit = null;                 // editor de ejercicio en curso
   let sheetKind = null;            // 'edit' | 'day' | 'pick'
   let pickQuery = '';
+  let pickGroup = '';
 
   function defaultState() {
     const ex = {};
@@ -91,8 +102,11 @@
     add('curl-martillo', 'Curl martillo', 'biceps');
     add('press-militar', 'Press militar con mancuernas', 'hombro');
     add('elev-laterales', 'Elevaciones laterales', 'hombro');
+    addCatalog(ex);
     return {
       v: 1,
+      catalog: CATALOG_VERSION,
+      profile: { height: '', weight: '', activity: '' },
       exercises: ex,
       days: {
         mon: { name: 'Pecho y Tríceps', ex: ['press-banca', 'press-inclinado', 'aperturas', 'fondos', 'triceps-polea', 'press-frances'] },
@@ -108,6 +122,19 @@
     };
   }
 
+  // Añade los ejercicios del catálogo que aún no existan (compara por nombre)
+  function addCatalog(ex) {
+    const names = new Set(Object.keys(ex).map(id => norm(ex[id].name)));
+    Object.keys(window.GYM_CATALOG || {}).forEach(muscle => {
+      window.GYM_CATALOG[muscle].split('|').forEach(name => {
+        if (names.has(norm(name))) return;
+        const id = 'c-' + norm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        ex[id] = { id: id, name: name, muscle: muscle, notes: '' };
+        names.add(norm(name));
+      });
+    });
+  }
+
   function normalize(s) {
     const d = defaultState();
     if (!s || typeof s !== 'object') return d;
@@ -121,6 +148,17 @@
       e.notes = String(e.notes || '');
     });
     if (!s.days || typeof s.days !== 'object') s.days = {};
+    // Se añade una sola vez: lo que borres después no vuelve a aparecer
+    if (s.catalog !== CATALOG_VERSION && window.GYM_CATALOG) {
+      addCatalog(s.exercises);
+      s.catalog = CATALOG_VERSION;
+    }
+    const p = (s.profile && typeof s.profile === 'object') ? s.profile : {};
+    s.profile = {
+      height: String(p.height || ''),
+      weight: String(p.weight || ''),
+      activity: ACTIVITY[p.activity] ? p.activity : ''
+    };
     DAYKEYS.forEach(k => {
       const day = s.days[k];
       if (!day || typeof day !== 'object') { s.days[k] = d.days[k]; return; }
@@ -246,7 +284,7 @@
   const BUNDLED = ['press-banca', 'press-inclinado', 'aperturas', 'fondos', 'triceps-polea', 'press-frances', 'sentadilla', 'prensa', 'peso-muerto-rumano', 'curl-femoral', 'extension-cuad', 'gemelos', 'jalon', 'remo-barra', 'remo-polea', 'curl-barra-z', 'curl-martillo', 'press-militar', 'elev-laterales'];
   const defaultImg = ex => BUNDLED.indexOf(ex.id) !== -1 ? 'img/' + ex.id + '.svg' : iconSvg(ex.muscle);
   const imgSrc = ex => imgs[ex.id] || defaultImg(ex);
-  const thumbHtml = (ex, cls) => '<div class="sq' + (cls ? ' ' + cls : '') + '"><img src="' + esc(imgSrc(ex)) + '" data-fb="' + esc(iconSvg(ex.muscle)) + '" alt="" decoding="async"><span class="ov"></span></div>';
+  const thumbHtml = (ex, cls) => '<div class="sq' + (cls ? ' ' + cls : '') + '"><img src="' + esc(imgSrc(ex)) + '" data-fb="' + esc(iconSvg(ex.muscle)) + '" alt="" loading="lazy" decoding="async"><span class="ov"></span></div>';
 
   // Icono PNG 180x180 para la pantalla de inicio de iOS
   function makeAppleIcon() {
@@ -357,6 +395,10 @@
       $('#title').textContent = 'Ejercicios';
       $('#sub').textContent = plural(Object.keys(state.exercises).length, 'ejercicio', 'ejercicios') + ' en tu biblioteca';
       html = renderExercises();
+    } else if (ui.tab === 'profile') {
+      $('#title').textContent = 'Perfil';
+      $('#sub').textContent = 'Tus datos y tu IMC';
+      html = renderProfile();
     } else {
       $('#title').textContent = 'Historial';
       $('#sub').textContent = plural(state.history.length, 'sesión guardada', 'sesiones guardadas');
@@ -466,13 +508,21 @@
   function renderExercises() {
     return '<div class="search"><input type="search" id="exsearch" placeholder="Buscar ejercicio o grupo" value="' + esc(ui.search) + '" autocomplete="off"></div>' +
       '<button class="btn primary block" data-act="new-ex">＋ Nuevo ejercicio</button>' +
+      groupChips(ui.group, 'ex-group') +
       '<div id="exlist">' + exListHtml() + '</div>';
+  }
+
+  function groupChips(active, act) {
+    return '<div class="chips filter">' + [''].concat(Object.keys(MUSCLES)).map(m =>
+      '<button class="chip' + (m === active ? ' on' : '') + '" data-act="' + act + '" data-group="' + m + '">' + (m ? MUSCLES[m].label : 'Todos') + '</button>'
+    ).join('') + '</div>';
   }
 
   function exListHtml() {
     const q = norm(ui.search);
     const ids = Object.keys(state.exercises).filter(id => {
       const e = state.exercises[id];
+      if (ui.group && e.muscle !== ui.group) return false;
       return norm(e.name).indexOf(q) !== -1 || norm(MUSCLES[e.muscle].label).indexOf(q) !== -1;
     });
     if (!ids.length) return '<div class="empty">No hay ejercicios que coincidan.</div>';
@@ -521,9 +571,39 @@
       '<div class="btnrow"><button class="btn" data-act="export">Exportar copia (JSON)</button>' +
       '<label class="btn" for="importFile">Importar copia (JSON)</label></div>' +
       '<input type="file" id="importFile" class="vh" accept="application/json,.json"></section>';
-    h += '<section class="card settings"><h3>Zona de peligro</h3><p>Borra rutina, historial, notas y fotos de este dispositivo.</p>' +
+    h += '<section class="card settings"><h3>Zona de peligro</h3><p>Borra rutina, historial, notas, fotos y perfil de este dispositivo.</p>' +
       '<button class="btn danger block" data-act="wipe">Borrar todos los datos</button></section>';
     return h;
+  }
+
+  // ----- Pestaña Perfil -----
+  function bmiHtml() {
+    const cm = num(state.profile.height);
+    const kg = num(state.profile.weight);
+    if (cm < 100 || cm > 250 || kg < 30 || kg > 300) {
+      return '<div class="empty">Introduce una altura (100-250 cm) y un peso (30-300 kg) para calcular tu IMC.</div>';
+    }
+    // Se clasifica el valor ya redondeado para que coincida con lo que se ve
+    const bmi = Math.round(kg / Math.pow(cm / 100, 2) * 10) / 10;
+    const cat = bmi < 18.5 ? ['Bajo peso', '#06B6D4'] : bmi < 25 ? ['Peso normal', '#22C55E'] : bmi < 30 ? ['Sobrepeso', '#F59E0B'] : ['Obesidad', '#EF4444'];
+    const fmt = n => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const m2 = Math.pow(cm / 100, 2);
+    const act = ACTIVITY[state.profile.activity];
+    return '<section class="card bmi"><p>Tu IMC</p><b style="color:' + cat[1] + '">' + fmt(bmi) + '</b><h3 style="color:' + cat[1] + '">' + cat[0] + '</h3>' +
+      '<p>Peso normal para tu altura: ' + fmt(18.5 * m2) + ' a ' + fmt(24.9 * m2) + ' kg</p></section>' +
+      '<section class="card settings"><h3>Recomendación</h3><p>' + (act ? esc(act.tip) : 'Elige tu nivel de actividad para ver una recomendación.') + '</p></section>' +
+      '<p class="muted small-note">El IMC es orientativo, para adultos, y no distingue músculo de grasa. No sustituye a un profesional sanitario.</p>';
+  }
+
+  function renderProfile() {
+    const p = state.profile;
+    const field = (id, key, label, ph) => '<div class="fld"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" data-profile="' + key + '" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="' + ph + '" value="' + esc(p[key]) + '"></div>';
+    return '<section class="card">' +
+      field('pfHeight', 'height', 'Altura (cm)', 'Ej: 175') +
+      field('pfWeight', 'weight', 'Peso (kg)', 'Ej: 72,5') +
+      '<div class="fld"><label for="pfActivity">Nivel de actividad</label><select id="pfActivity" data-profile="activity"><option value="">Selecciona…</option>' +
+      Object.keys(ACTIVITY).map(k => '<option value="' + k + '"' + (k === p.activity ? ' selected' : '') + '>' + ACTIVITY[k].label + '</option>').join('') +
+      '</select></div></section><div id="bmiOut">' + bmiHtml() + '</div>';
   }
 
   // ---------- Hojas modales ----------
@@ -642,6 +722,7 @@
   function pickHtml() {
     return '<div class="sheet-h"><h3>Añadir a ' + esc(dayLabel(selDay).toLowerCase()) + '</h3><button class="x" data-act="close-sheet" aria-label="Cerrar">✕</button></div>' +
       '<div class="search"><input type="search" id="pickq" placeholder="Buscar…" value="' + esc(pickQuery) + '" autocomplete="off"></div>' +
+      groupChips(pickGroup, 'pick-group') +
       '<div id="picklist">' + pickListHtml() + '</div>' +
       '<button class="btn ghost block" data-act="new-ex-for-day">＋ Crear ejercicio nuevo</button>' +
       '<button class="btn primary block" data-act="close-sheet">Listo</button>';
@@ -650,7 +731,7 @@
     const q = norm(pickQuery);
     const inDay = state.days[selDay].ex;
     const ids = Object.keys(state.exercises)
-      .filter(id => inDay.indexOf(id) === -1 && (norm(state.exercises[id].name).indexOf(q) !== -1 || norm(MUSCLES[state.exercises[id].muscle].label).indexOf(q) !== -1))
+      .filter(id => inDay.indexOf(id) === -1 && (!pickGroup || state.exercises[id].muscle === pickGroup) && (norm(state.exercises[id].name).indexOf(q) !== -1 || norm(MUSCLES[state.exercises[id].muscle].label).indexOf(q) !== -1))
       .sort((a, b) => state.exercises[a].name.localeCompare(state.exercises[b].name, 'es'));
     if (!ids.length) return '<div class="empty">No hay más ejercicios disponibles.</div>';
     return ids.map(id => {
@@ -735,7 +816,7 @@
 
   async function wipeAll() {
     if (!confirm('¿Borrar TODOS los datos de la app en este dispositivo? No se puede deshacer.')) return;
-    if (!confirm('Última confirmación: se perderán rutina, historial, notas y fotos.')) return;
+    if (!confirm('Última confirmación: se perderán rutina, historial, notas, fotos y perfil.')) return;
     for (const id of Object.keys(imgs)) await imgDelete(id);
     state = defaultState();
     save();
@@ -847,7 +928,19 @@
       }
       case 'add-to-day':
         pickQuery = '';
+        pickGroup = '';
         openSheet('pick');
+        break;
+      case 'ex-group':
+        ui.group = el.dataset.group;
+        const x = el.parentNode.scrollLeft;
+        render();
+        $('.chips.filter').scrollLeft = x;
+        break;
+      case 'pick-group':
+        pickGroup = el.dataset.group;
+        el.parentNode.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === el));
+        $('#picklist').innerHTML = pickListHtml();
         break;
       case 'pick-ex':
         if (state.days[dk].ex.indexOf(exId) === -1) state.days[dk].ex.push(exId);
@@ -909,6 +1002,12 @@
 
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.profile) {
+      state.profile[t.dataset.profile] = t.value;
+      save();
+      $('#bmiOut').innerHTML = bmiHtml();
+      return;
+    }
     if (t.id === 'exsearch') { ui.search = t.value; $('#exlist').innerHTML = exListHtml(); return; }
     if (t.id === 'pickq') { pickQuery = t.value; $('#picklist').innerHTML = pickListHtml(); return; }
     if (t.id === 'dayName') { state.days[selDay].name = t.value.trim() ? t.value : state.days[selDay].name; save(); return; }
